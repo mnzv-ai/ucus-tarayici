@@ -445,6 +445,66 @@ def dep_time(t):
     return dep[11:16] if len(dep) >= 16 else ""
 
 
+JP_OUT_DAYS = ("2027-01-26", "2027-01-27")
+JP_BACK_DAYS = ("2027-02-01", "2027-02-02", "2027-02-03")
+JP_DROP_PERCENT = 3
+
+
+def japan_combos(prices, current, pax, count, now):
+    """Seul → Tokyo/Osaka (26-27 Ocak) + Tokyo/Osaka → Seul (1-3 Şubat): 4 kombinasyon."""
+    def cheapest(origins, dests, days):
+        best_ = None
+        for (o, d, day), t in prices.items():
+            if o in origins and d in dests and day in days:
+                if not best_ or t["price"] < best_[1]["price"]:
+                    best_ = ((o, d, day), t)
+        return best_
+    seoul = ("SEL", "ICN", "GMP")
+    cities = {"TYO": ("TYO", "NRT", "HND"), "OSA": ("OSA", "KIX", "ITM")}
+    lines = ["🗾 Japonya · Seul→Japonya 26-27 Oca · Japonya→Seul 1-3 Şub"]
+    sent = current.setdefault("jp_combo", {})
+    combos, alerts, pending = [], [], {}
+    for a in ("TYO", "OSA"):
+        out = cheapest(seoul, cities[a], JP_OUT_DAYS)
+        for b in ("TYO", "OSA"):
+            back = cheapest(cities[b], seoul, JP_BACK_DAYS)
+            name = f"Seul→{nm(a)} · {nm(b)}→Seul"
+            if not out or not back:
+                eksik = [x for x, v in ((f"Seul→{nm(a)}", out), (f"{nm(b)}→Seul", back)) if not v]
+                lines.append(f"{name} · veri yok ({', '.join(eksik)})")
+                continue
+            unit = out[1]["price"] + back[1]["price"]
+            combos.append((unit, name, out, back))
+    combos.sort(key=lambda c: c[0])
+    for unit, name, out, back in combos:
+        (o1, d1, day1), t1 = out
+        (o2, d2, day2), t2 = back
+        lines.append(f"{name} · {tl(unit)}/kişi · ≈{tl(unit * count)}")
+        lines.append(f"   {ddmm(day1)} {o1}→{d1} {tl(t1['price'])} + {ddmm(day2)} {o2}→{d2} {tl(t2['price'])}")
+        key = name
+        prev = sent.get(key)
+        if prev is None or unit <= prev * (1 - JP_DROP_PERCENT / 100):
+            if prev is not None:
+                alerts.append(f"{name} · {tl(unit)}/kişi (önceki {tl(prev)}) · ≈{tl(unit * count)}\n"
+                              f"{ddmm(day1)} {o1}→{d1}: {describe(t1)} · {tl(t1['price'])}\n"
+                              f"{ddmm(day2)} {o2}→{d2}: {describe(t2)} · {tl(t2['price'])}\n"
+                              f'<a href="{sky_link(o1, d1, day1, pax)}">Gidiş</a> · '
+                              f'<a href="{sky_link(o2, d2, day2, pax)}">Dönüş</a>')
+            pending[key] = unit
+        elif unit > prev:
+            sent[key] = unit          # yükseldiyse referansı güncelle, sonraki düşüşü yakala
+    if combos:
+        current["jp_best"] = (combos[0][0], combos[0][1])
+    if alerts:
+        if push(f"🗾 Japonya düştü · {tl(min(pending[k] for k in pending))}/kişi",
+                "\n\n".join(alerts + ["Tahmini fiyat. Bagajı ve canlı fiyatı doğrula."]), 4,
+                ["airplane"]) is not False:
+            sent.update(pending)
+    else:
+        sent.update({k: v for k, v in pending.items() if k not in sent})
+    return "\n".join(lines) + f"\nToplamlar {count} kişi için tahmini.\n\n"
+
+
 def seoul_summary(directs, current, pax, count, drop, failed, now=None):
     now = now or datetime.now(TR)
     seen = current.get("seoul_seen", {})
@@ -539,6 +599,9 @@ def seoul_summary(directs, current, pax, count, drop, failed, now=None):
 
 def lead_title(current, fallback):
     """Rapor başlığı Şanghay→Jeju en ucuzuyla başlasın."""
+    jp = current.get("jp_best")
+    if jp:
+        return f"🗾 Japonya {tl(jp[0])}/kişi · {fallback}"
     jb = current.get("jeju_best")
     if jb:
         unit, o, d1 = jb
@@ -762,6 +825,7 @@ def regional_scan(cfg, token, state, now):
 
     track_seen(directs, current, now)
     lead = seoul_summary(directs, current, pax, count, settings["drop_percent"], missing, now) if focus else ""
+    lead = japan_combos(prices, current, pax, count, now) + lead
     if "summary" not in current or (current["summary"] != today and now.hour >= settings["daily_summary_hour_tr"]):
         push(lead_title(current, "Günlük rapor"),
              lead + f"{count} kişi · {ddmm(days[0])}–{ddmm(days[-1])}\n"
