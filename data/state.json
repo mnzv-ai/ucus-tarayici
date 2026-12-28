@@ -253,7 +253,9 @@
 "HGH-ICN":6723,
 "HGH-GMP":7182,
 "TAO-PUS":5608,
-"TAO-USN":8696
+"TAO-USN":8696,
+"TYO-GMP":9645,
+"OSA-GMP":5853
 },
 "seoul_direct":{},
 "seoul_seen":{
@@ -399,6 +401,16 @@
 "PVG",
 "2027-01-31"
 ],
-"error_day":"2026-12-27"
+"error_day":"2026-12-27",
+"jp_combo":{
+"Seul→Osaka · Osaka→Seul":11281,
+"Seul→Tokyo · Osaka→Seul":11565,
+"Seul→Osaka · Tokyo→Seul":11926,
+"Seul→Tokyo · Tokyo→Seul":12210
+},
+"jp_best":[
+11281,
+"Seul→Osaka · Osaka→Seul"
+]
 }
 }
