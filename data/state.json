@@ -196,7 +196,7 @@
 "PKX-CJU-2027-01-30":10383,
 "PKX-CJU-2027-01-31":10383
 },
-"hour":"2026-12-29T01",
+"hour":"2026-12-29T02",
 "summary":"2026-12-28",
 "chart":"2026-12-28T23:02+03:00",
 "table_anchor":1797796429.645444,
@@ -403,13 +403,13 @@
 ],
 "error_day":"2026-12-27",
 "jp_combo":{
-"Seul→Osaka · Osaka→Seul":11281,
-"Seul→Tokyo · Osaka→Seul":11565,
-"Seul→Osaka · Tokyo→Seul":12594,
-"Seul→Tokyo · Tokyo→Seul":12878
+"Seul→Osaka · Osaka→Seul":11283,
+"Seul→Tokyo · Osaka→Seul":11567,
+"Seul→Osaka · Tokyo→Seul":12599,
+"Seul→Tokyo · Tokyo→Seul":12883
 },
 "jp_best":[
-11279,
+11283,
 "Seul→Osaka · Osaka→Seul"
 ],
 "jp_pair":{}
