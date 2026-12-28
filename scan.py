@@ -450,39 +450,52 @@ JP_BACK_DAYS = ("2027-02-01", "2027-02-02", "2027-02-03")
 JP_DROP_PERCENT = 3
 
 
+JP_ALARM_TL = 11000        # gidiş+dönüş kişi başı: bunun altındaki her gün eşleşmesi için alarm
+
+
 def japan_combos(prices, current, pax, count, now):
-    """Seul → Tokyo/Osaka (26-27 Ocak) + Tokyo/Osaka → Seul (1-3 Şubat): 4 kombinasyon."""
-    def cheapest(origins, dests, days):
-        best_ = None
-        for (o, d, day), t in prices.items():
-            if o in origins and d in dests and day in days:
-                if not best_ or t["price"] < best_[1]["price"]:
-                    best_ = ((o, d, day), t)
-        return best_
+    """Seul → Tokyo/Osaka (26-27 Ocak) + Tokyo/Osaka → Seul (1-3 Şubat): 4 şehir × 6 gün eşleşmesi."""
     seoul = ("SEL", "ICN", "GMP")
     cities = {"TYO": ("TYO", "NRT", "HND"), "OSA": ("OSA", "KIX", "ITM")}
-    lines = ["🗾 Japonya · Seul→Japonya 26-27 Oca · Japonya→Seul 1-3 Şub"]
+
+    def per_day(origins, dests, days):
+        out = {}
+        for (o, d, day), t in prices.items():
+            if o in origins and d in dests and day in days:
+                if day not in out or t["price"] < out[day][1]["price"]:
+                    out[day] = ((o, d, day), t)
+        return out
+
+    lines = ["🗾 Japonya · Seul→Japonya 26-27 Oca · Japonya→Seul 1-3 Şub",
+             f"Alarm: gidiş+dönüş ≤{tl(JP_ALARM_TL)}/kişi"]
     sent = current.setdefault("jp_combo", {})
-    combos, alerts, pending = [], [], {}
+    psent = current.setdefault("jp_pair", {})
+    combos, alerts, pending, palerts, ppend = [], [], {}, [], {}
     for a in ("TYO", "OSA"):
-        out = cheapest(seoul, cities[a], JP_OUT_DAYS)
+        outs = per_day(seoul, cities[a], JP_OUT_DAYS)
         for b in ("TYO", "OSA"):
-            back = cheapest(cities[b], seoul, JP_BACK_DAYS)
+            backs = per_day(cities[b], seoul, JP_BACK_DAYS)
             name = f"Seul→{nm(a)} · {nm(b)}→Seul"
-            if not out or not back:
-                eksik = [x for x, v in ((f"Seul→{nm(a)}", out), (f"{nm(b)}→Seul", back)) if not v]
+            pairs_ = sorted((oo[1]["price"] + bb[1]["price"], oo, bb)
+                            for d1, oo in outs.items() for d2, bb in backs.items())
+            if not pairs_:
+                eksik = [x for x, v in ((f"Seul→{nm(a)}", outs), (f"{nm(b)}→Seul", backs)) if not v]
                 lines.append(f"{name} · veri yok ({', '.join(eksik)})")
                 continue
-            unit = out[1]["price"] + back[1]["price"]
-            combos.append((unit, name, out, back))
+            combos.append((pairs_[0][0], name, pairs_))
     combos.sort(key=lambda c: c[0])
-    for unit, name, out, back in combos:
+    for unit, name, pairs_ in combos:
+        _, out, back = pairs_[0]
         (o1, d1, day1), t1 = out
         (o2, d2, day2), t2 = back
-        lines.append(f"{name} · {tl(unit)}/kişi · ≈{tl(unit * count)}")
+        lines.append(f"{name} · en ucuz {tl(unit)}/kişi · ≈{tl(unit * count)}")
         lines.append(f"   {ddmm(day1)} {o1}→{d1} {tl(t1['price'])} + {ddmm(day2)} {o2}→{d2} {tl(t2['price'])}")
-        key = name
-        prev = sent.get(key)
+        cells = [f"{ddmm(oo[0][2])}→{ddmm(bb[0][2])} {tl(u)}" for u, oo, bb in
+                 sorted(pairs_, key=lambda x: (x[1][0][2], x[2][0][2]))]
+        for i in range(0, len(cells), 3):
+            lines.append("   · " + " · ".join(cells[i:i + 3]))
+        # kombinasyon en ucuzu %3 düşerse
+        prev = sent.get(name)
         if prev is None or unit <= prev * (1 - JP_DROP_PERCENT / 100):
             if prev is not None:
                 alerts.append(f"{name} · {tl(unit)}/kişi (önceki {tl(prev)}) · ≈{tl(unit * count)}\n"
@@ -490,13 +503,37 @@ def japan_combos(prices, current, pax, count, now):
                               f"{ddmm(day2)} {o2}→{d2}: {describe(t2)} · {tl(t2['price'])}\n"
                               f'<a href="{sky_link(o1, d1, day1, pax)}">Gidiş</a> · '
                               f'<a href="{sky_link(o2, d2, day2, pax)}">Dönüş</a>')
-            pending[key] = unit
+            pending[name] = unit
         elif unit > prev:
-            sent[key] = unit          # yükseldiyse referansı güncelle, sonraki düşüşü yakala
+            sent[name] = unit
+        # alarm: eşik altındaki her gün eşleşmesi
+        for u, oo, bb in pairs_:
+            (x1, y1, g1), s1 = oo
+            (x2, y2, g2), s2 = bb
+            key = f"{x1}-{y1}-{g1}|{x2}-{y2}-{g2}"
+            pv = psent.get(key)
+            if u > JP_ALARM_TL:
+                psent.pop(key, None)
+                continue
+            if pv and u > pv * (1 - JP_DROP_PERCENT / 100):
+                continue
+            palerts.append((u, f"{ddmm(g1)} {x1}→{y1} {tl(s1['price'])} + {ddmm(g2)} {x2}→{y2} {tl(s2['price'])}\n"
+                               f"= {tl(u)}/kişi · ≈{tl(u * count)}\n"
+                               f'<a href="{sky_link(x1, y1, g1, pax)}">Gidiş</a> · '
+                               f'<a href="{sky_link(x2, y2, g2, pax)}">Dönüş</a>'))
+            ppend[key] = u
     if combos:
         current["jp_best"] = (combos[0][0], combos[0][1])
-    if alerts:
-        if push(f"🗾 Japonya düştü · {tl(min(pending[k] for k in pending))}/kişi",
+    if palerts:
+        palerts.sort(key=lambda x: x[0])
+        if push(f"🚨 Japonya ≤{tl(JP_ALARM_TL)} · {tl(palerts[0][0])}/kişi",
+                "\n\n".join([b for _, b in palerts[:6]] + ["Eşik altı. Canlı fiyatı ve bagajı hemen kontrol et."]),
+                5, ["rotating_light", "airplane"]) is not False:
+            psent.update(ppend)
+    if alerts and palerts:
+        sent.update(pending)          # alarm zaten gitti, ikinci bildirim olmasın
+    elif alerts:
+        if push(f"🗾 Japonya düştü · {tl(min(pending.values()))}/kişi",
                 "\n\n".join(alerts + ["Tahmini fiyat. Bagajı ve canlı fiyatı doğrula."]), 4,
                 ["airplane"]) is not False:
             sent.update(pending)
