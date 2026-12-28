@@ -196,12 +196,12 @@
 "PKX-CJU-2027-01-30":10383,
 "PKX-CJU-2027-01-31":10383
 },
-"hour":"2026-12-28T22",
+"hour":"2026-12-28T23",
 "summary":"2026-12-28",
-"chart":"2026-12-28T19:01+03:00",
+"chart":"2026-12-28T23:02+03:00",
 "table_anchor":1797796429.645444,
-"table_slot":47,
-"general_slot":47,
+"table_slot":48,
+"general_slot":48,
 "route_lows":{
 "SEL-BJS":5836.0,
 "SEL-BKK":8211.0,
@@ -254,8 +254,8 @@
 "HGH-GMP":7182,
 "TAO-PUS":5608,
 "TAO-USN":8696,
-"TYO-GMP":9645,
-"OSA-GMP":5853
+"TYO-GMP":9643,
+"OSA-GMP":5851
 },
 "seoul_direct":{},
 "seoul_seen":{
@@ -409,7 +409,7 @@
 "Seul→Tokyo · Tokyo→Seul":12210
 },
 "jp_best":[
-11281,
+11279,
 "Seul→Osaka · Osaka→Seul"
 ],
 "jp_pair":{}
