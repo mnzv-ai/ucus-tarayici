@@ -31,7 +31,7 @@ Dört saatte bir ayrı ntfy tablosu, üç arama ve ilgili sabit hatlar arasında
 
 - GitHub Actions her 10 dakikada bir çalışacak şekilde ayarlıdır. GitHub çalışmaları geciktirebilir.
 - Travelpayouts önbelleğindeki kişi başı fiyat üçle çarpılır. Çocuk indirimi, bagaj ve tren dahil olmayabilir. Bildirimdeki bağlantıyla iki yetişkin ve bir çocuk için güncel fiyatı kontrol edin.
-- Tek yönde aile tahmini en fazla 12.000 TL olduğunda ntfy alarmı gönderilir. Seul → Osaka ve Seul → Tokyo için eşik 11.000 TL’dir (config.json içinde rota_esik_tl). Aynı tarih ve hat için yeni alarm, fiyat son uyarıdan en az %3 düştüğünde veya eşik üstünden tekrar uygun aralığa girdiğinde gelir.
+- Tek yönde aile tahmini en fazla 12.000 TL olduğunda ntfy alarmı gönderilir. Seul → Osaka ve Seul → Tokyo için eşik 11.500 TL’dir (config.json içinde rota_esik_tl). Aynı tarih ve hat için yeni alarm, fiyat son uyarıdan en az %3 düştüğünde veya eşik üstünden tekrar uygun aralığa girdiğinde gelir.
 - İlk taramada ve sonraki günlerde TSİ 09.00 sonrasında günlük özet, fiyat varsa dört saatte bir rota grafiği gönderilir. Saatlik kayıtlar data/history.csv dosyasına eklenir.
 - Veri bulunmaması koltukların tükendiğini göstermez. Çin saatiyle 4 Şubat başladığında API sorguları durur.
 - Hatlar ve günler config.json içindeki ara_takip bölümündedir. GitHub Actions sırlarında TP_TOKEN ve NTFY_TOPIC kullanılır.
