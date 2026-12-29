@@ -15,6 +15,10 @@
   },
   "ara_takip": {
     "aile_esik_tl": 12000,
+    "rota_esik_tl": {
+      "SEL-OSA": 11000,
+      "SEL-TYO": 11000
+    },
     "genel": {
       "aramalar": [
         "CN-SEL",

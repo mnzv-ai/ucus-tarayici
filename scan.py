@@ -817,6 +817,7 @@ def regional_scan(cfg, token, state, now):
             continue
         total, cheapest = found[0]
         route = f"{o}-{d}"
+        route_limit = plan.get("rota_esik_tl", {}).get(route, limit)
         ticket = prices[o, d, cheapest]
         unit = ticket["price"]
         previous = lows.setdefault(route, unit)
@@ -830,7 +831,7 @@ def regional_scan(cfg, token, state, now):
                     f'<a href="{sky_link(o, d, cheapest, pax)}">Bilete bak</a>']
             if push(f"🔥 YENİ DİP FİYAT · {label} · {tl(total)}", "\n".join(body), 4, ["airplane"]) is not False:
                 lows[route] = unit
-                if total <= limit:
+                if total <= route_limit:
                     sent[f"{route}-{cheapest}"] = total
                 print("Yeni dip bildirimi", route, cheapest, total)
         if f"{o}-{d}" in plan["rotalar"]:
@@ -839,7 +840,7 @@ def regional_scan(cfg, token, state, now):
         for amount, day in found:
             key = f"{o}-{d}-{day}"
             prev = sent.get(key)
-            if amount > limit:
+            if amount > route_limit:
                 sent.pop(key, None)
                 continue
             if is_low and day == cheapest:
