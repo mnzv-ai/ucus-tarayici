@@ -404,9 +404,9 @@
 "error_day":"2026-12-27",
 "jp_combo":{
 "Seul→Osaka · Osaka→Seul":11283,
-"Seul→Tokyo · Osaka→Seul":11567,
+"Seul→Tokyo · Osaka→Seul":11572,
 "Seul→Osaka · Tokyo→Seul":12599,
-"Seul→Tokyo · Tokyo→Seul":12883
+"Seul→Tokyo · Tokyo→Seul":12888
 },
 "jp_best":[
 11283,
