@@ -196,12 +196,12 @@
 "PKX-CJU-2027-01-30":10383,
 "PKX-CJU-2027-01-31":10383
 },
-"hour":"2026-12-29T10",
+"hour":"2026-12-29T11",
 "summary":"2026-12-29",
-"chart":"2026-12-29T07:01+03:00",
+"chart":"2026-12-29T11:01+03:00",
 "table_anchor":1797796429.645444,
-"table_slot":50,
-"general_slot":50,
+"table_slot":51,
+"general_slot":51,
 "route_lows":{
 "SEL-BJS":5836.0,
 "SEL-BKK":8211.0,
@@ -268,8 +268,8 @@
 "since":"2026-12-29T02:10+03:00"
 },
 "SHA-GMP-2027-02-02":{
-"p":11887,
-"since":"2026-12-29T09:01+03:00"
+"p":11889,
+"since":"2026-12-29T11:01+03:00"
 },
 "PVG-ICN-2027-01-31":{
 "p":10131,
@@ -280,8 +280,8 @@
 "since":"2026-12-29T02:10+03:00"
 },
 "PVG-ICN-2027-02-02":{
-"p":8776,
-"since":"2026-12-29T09:01+03:00"
+"p":8777,
+"since":"2026-12-29T11:01+03:00"
 },
 "NKG-ICN-2027-02-01":{
 "p":11956,
@@ -404,9 +404,9 @@
 "error_day":"2026-12-27",
 "jp_combo":{
 "Seul→Osaka · Osaka→Seul":11283,
-"Seul→Tokyo · Osaka→Seul":11573,
+"Seul→Tokyo · Osaka→Seul":11574,
 "Seul→Osaka · Tokyo→Seul":12599,
-"Seul→Tokyo · Tokyo→Seul":12889
+"Seul→Tokyo · Tokyo→Seul":12890
 },
 "jp_best":[
 11283,
