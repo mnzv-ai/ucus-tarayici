@@ -254,7 +254,7 @@
 "HGH-GMP":7182,
 "TAO-PUS":5608,
 "TAO-USN":8696,
-"TYO-GMP":8741,
+"TYO-GMP":8625,
 "OSA-GMP":5851
 },
 "seoul_direct":{},
@@ -405,8 +405,8 @@
 "jp_combo":{
 "Seul→Osaka · Osaka→Seul":10806,
 "Seul→Tokyo · Osaka→Seul":11575,
-"Seul→Osaka · Tokyo→Seul":12122,
-"Seul→Tokyo · Tokyo→Seul":12891
+"Seul→Osaka · Tokyo→Seul":12688,
+"Seul→Tokyo · Tokyo→Seul":13458
 },
 "jp_best":[
 10803,
