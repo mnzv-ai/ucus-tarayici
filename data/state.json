@@ -403,15 +403,17 @@
 ],
 "error_day":"2026-12-27",
 "jp_combo":{
-"Seul→Osaka · Osaka→Seul":11283,
+"Seul→Osaka · Osaka→Seul":10804,
 "Seul→Tokyo · Osaka→Seul":11575,
-"Seul→Osaka · Tokyo→Seul":12599,
+"Seul→Osaka · Tokyo→Seul":12120,
 "Seul→Tokyo · Tokyo→Seul":12891
 },
 "jp_best":[
-11283,
+10804,
 "Seul→Osaka · Osaka→Seul"
 ],
-"jp_pair":{}
+"jp_pair":{
+"SEL-OSA-2027-01-26|OSA-ICN-2027-02-02":10804
+}
 }
 }
